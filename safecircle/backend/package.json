@@ -1,0 +1,29 @@
+{
+  "name": "safecircle",
+  "version": "1.0.0",
+  "description": "SafeCircle - Women Safety and Emergency Coordination Platform",
+  "homepage": "https://github.com/harshadajagdale899-coder/SafeCircle#readme",
+  "bugs": {
+    "url": "https://github.com/harshadajagdale899-coder/SafeCircle/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/harshadajagdale899-coder/SafeCircle.git"
+  },
+  "license": "ISC",
+  "author": "Harshada Jagdale",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.4",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.10.2"
+  }
+}
