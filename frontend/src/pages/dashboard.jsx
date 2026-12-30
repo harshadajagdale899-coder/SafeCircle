@@ -1,145 +1,22 @@
-import { Navbar } from "./components/navbar.jsx";
-import { Footer } from "./login.jsx";
-import "./dashboard.css";
-import welcomeImg from "./Images/welcoome-img.png";
-import {
-  Siren,
-  Pointer,
-  ShieldUser,
-  MapPin,
-  Lightbulb,
-  User,
-} from "lucide-react";
-import { useState, useEffect } from "react";
-import { getCurrentUser } from "../services/authService.js";
-import { useNavigate } from "react-router-dom";
+import { Link } from 'react-router-dom'
+import { useApp } from '../store'
+import { HoldSOS, Records } from '../parts'
 
-function WelcomeCard({ name }) {
-  return (
-    <div className="welcome-card-container">
-      <div className="welcome">
-        <div className="welcome-heading">Welcome , {name}!</div>
-        <div className="welcome-message">
-          Your safety matters. Stay connected with the people you trust through
-          discrete encrypted check-ins and mutual guardian awareness.
-        </div>
-      </div>
-      <div className="welcome-img">
-        <img src={welcomeImg} alt="" />
-      </div>
-    </div>
-  );
-}
-
-function SOSTigger() {
-  return (
-    <div className="sos-tigger-container">
-      <div className="need-help-container">
-        <div className="need-help-title">Need help right now?</div>
-        <div className="need-help-desc">
-          Activating SOS instantly shares your live coordinates and alerts all
-          your trusted contacts via SMS and push notification without waking
-          your phone lock screen.
-        </div>
-      </div>
-      <div className="sos-container">
-        <div className="sos-button">
-          <div className="sos-icon">
-            <Siren size={22} />
-          </div>
-          Emergency SOS
-        </div>
-        <div className="sos-message-container">
-          <Pointer size={13} />
-          <div className="sos-message">Press to Tigger</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Card({ icon: Icon, title, desc, btnText }) {
-  return (
-    <div className="dashboard-card-container">
-      <div className="dashboard-card-icon">
-        <Icon size={25} />
-      </div>
-      <div className="dashboard-card-title">{title}</div>
-      <div className="dashboard-card-desc">{desc}</div>
-      <button className="dashboard-card-btn">{btnText}</button>
-    </div>
-  );
-}
-
-export function Dashboard() {
-  const [user, setUser] = useState(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
-  useEffect(() => {
-    async function FetchUser() {
-      try {
-        const token = localStorage.getItem("token");
-        if (!token) {
-          navigate("/login");
-          return;
-        }
-        const userData = await getCurrentUser(token);
-        setUser(userData);
-      } catch (err) {
-        console.log(err.message);
-        if (err.status === 401) {
-          localStorage.removeItem("token");
-          navigate("/login");
-          return;
-        }
-
-        setError("Unable to load your profile. Please try again...");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    FetchUser();
-  }, [navigate]);
-  if (loading) {
-    return <p>Loading Dashboard</p>;
-  }
-  if (error) {
-    return <p>{error}</p>;
-  }
-  return (
-    <>
-      <Navbar />
-      <WelcomeCard name={user?.name} />
-      <SOSTigger />
-      <div id="dashboard-cards">
-        <Card
-          icon={ShieldUser}
-          title="Trusted Contacts"
-          desc="Manage your personal safety network by adding the people you trust the most. Keep their contact details organized and easily accessible whenever you need assistance or support."
-          btnText="View Contacts"
-        />
-        <Card
-          icon={MapPin}
-          title="Safety Check-in"
-          desc="Let your loved ones know you’re safe while travelling, commuting, or returning home. Share your journey and keep your trusted contacts informed about your safety along the way."
-          btnText="View Check-ins"
-        />
-        <Card
-          icon={Lightbulb}
-          title="Safety Tips"
-          desc="Explore practical safety advice, emergency precautions, and helpful self-protection strategies. Learn how to recognize potential risks, stay alert in unfamiliar surroundings, and make safer decisions every day."
-          btnText="View Safety Tips"
-        />
-        <Card
-          icon={User}
-          title="My Profile"
-          desc="Keep your personal information and account details up to date in one convenient place. Review and manage your profile to ensure your SafeCircle account reflects your current information."
-          btnText="View Profile"
-        />
-      </div>
-      <Footer />
-    </>
-  );
+export default function Dashboard() {
+  const { user, active, activate, history, contacts } = useApp()
+  const tips = ['Share your live location before travelling late.', 'Keep at least 3 trusted contacts.', 'Keep your phone charged.', 'In danger, call 112 first.']
+  return <>
+    <header className="hero">
+      <div><h1>Hi {user.name}.<br /><span>Never walk alone.</span></h1>
+        <p>Status: <b>{active ? '🔴 Emergency active' : '🟢 You are marked safe'}</b></p>
+        <p>{contacts.length} trusted contacts added</p>
+        <a className="btn white" href="tel:112">Call 112</a> <Link className="btn ghost" to="/sos">Open SOS</Link></div>
+      <div className="center"><HoldSOS onFire={activate} disabled={!!active} />
+        <p>Demo app: no alert is sent automatically.</p></div>
+    </header>
+    <main className="grid">
+      <section className="card"><h3>Recent SOS records</h3><Records list={history.slice(0, 5)} /></section>
+      <section className="card"><h3>Safety tips</h3><ul>{tips.map(t => <li key={t}>{t}</li>)}</ul></section>
+    </main>
+  </>
 }
