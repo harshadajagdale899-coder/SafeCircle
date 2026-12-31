@@ -139,7 +139,9 @@ app.patch('/api/users/me', middleware.protectedRoutes, async (req, res) => {
 
 // <-------------------TRUSTED CONTACTS ROUTE------------------------------------>
 
-//Create trusted Contact route
+// ---------------- TRUSTED CONTACT ROUTES ----------------
+
+// Create a trusted contact
 app.post(
   '/api/trusted-contacts',
   middleware.protectedRoutes,
@@ -167,17 +169,19 @@ app.post(
   },
 );
 
-//Get All trusted contact route.
-
+// Get all trusted contacts
 app.get(
   '/api/trusted-contacts',
   middleware.protectedRoutes,
   async (req, res) => {
     try {
-      const trustedContact = await TrustedContact.find({ userId: req._id });
+      const trustedContacts = await TrustedContact.find({
+        userId: req._id,
+      }).sort({ priority: 1 });
+
       res.status(200).json({
         status: 'success',
-        data: trustedContact,
+        data: trustedContacts,
       });
     } catch (err) {
       res.status(400).json({
@@ -188,8 +192,7 @@ app.get(
   },
 );
 
-//Get the specific trusted Contact.
-
+// Get a specific trusted contact
 app.get(
   '/api/trusted-contacts/:id',
   middleware.protectedRoutes,
@@ -199,6 +202,14 @@ app.get(
         userId: req._id,
         _id: req.params.id,
       });
+
+      if (!trustedContact) {
+        return res.status(404).json({
+          status: 'fail',
+          message: 'Contact not found.',
+        });
+      }
+
       res.status(200).json({
         status: 'success',
         data: trustedContact,
@@ -212,14 +223,13 @@ app.get(
   },
 );
 
-//Update a trusted Route.
-
+// Update a trusted contact
 app.patch(
   '/api/trusted-contacts/:id',
   middleware.protectedRoutes,
   async (req, res) => {
     try {
-      const trustedContact = await TrustedContact.findByIdAndUpdate(
+      const trustedContact = await TrustedContact.findOneAndUpdate(
         {
           userId: req._id,
           _id: req.params.id,
@@ -227,8 +237,17 @@ app.patch(
         req.body,
         {
           new: true,
+          runValidators: true,
         },
       );
+
+      if (!trustedContact) {
+        return res.status(404).json({
+          status: 'fail',
+          message: 'Contact not found.',
+        });
+      }
+
       res.status(200).json({
         status: 'success',
         data: trustedContact,
@@ -242,20 +261,27 @@ app.patch(
   },
 );
 
-//Delete a trusted contact route.
-
+// Delete a trusted contact
 app.delete(
   '/api/trusted-contacts/:id',
   middleware.protectedRoutes,
   async (req, res) => {
     try {
-      await TrustedContact.findByIdAndDelete({
+      const trustedContact = await TrustedContact.findOneAndDelete({
         userId: req._id,
         _id: req.params.id,
       });
+
+      if (!trustedContact) {
+        return res.status(404).json({
+          status: 'fail',
+          message: 'Contact not found.',
+        });
+      }
+
       res.status(200).json({
         status: 'success',
-        message: 'deleted SucessfullY',
+        message: 'Contact deleted successfully.',
       });
     } catch (err) {
       res.status(400).json({
@@ -265,6 +291,7 @@ app.delete(
     }
   },
 );
+
 // <----------------------------SOS routes --------------------------------------->
 
 app.post('/api/sos', middleware.protectedRoutes, async (req, res) => {
@@ -327,7 +354,7 @@ app.get('/api/sos/:id', middleware.protectedRoutes, async (req, res) => {
 //Upadate the SOS status
 app.patch('/api/sos/:id', middleware.protectedRoutes, async (req, res) => {
   try {
-    const sos = await SOS.findByIdAndUpdate(
+    const sos = await SOS.findOneAndUpdate(
       {
         userId: req._id,
         _id: req.params.id,
@@ -337,8 +364,17 @@ app.patch('/api/sos/:id', middleware.protectedRoutes, async (req, res) => {
       },
       {
         new: true,
+        runValidators: true,
       },
     );
+
+    if (!sos) {
+      return res.status(404).json({
+        status: 'fail',
+        message: 'SOS not found.',
+      });
+    }
+
     res.status(200).json({
       status: 'success',
       data: sos,
